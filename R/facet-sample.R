@@ -55,6 +55,11 @@ facet_sample <- function(
 FacetSample <- ggproto(
   "FacetSample",
   FacetWrap,
+  setup_params = function(data, params) {
+    params$n <- clamp_n_facets(data, params$n)
+    params
+  },
+
   compute_layout = function(data, params) {
     id <- seq_len(params$n)
     dims <- wrap_dims(n = params$n, nrow = params$nrow, ncol = params$ncol)
@@ -80,11 +85,14 @@ FacetSample <- ggproto(
       return(cbind(data, PANEL = integer(0)))
     }
 
+    test_if_tsibble(data)
+    n_sample <- min(tsibble::n_keys(data), params$n * params$n_per_facet)
+
     new_data <- data %>%
-      sample_n_keys(size = params$n * params$n_per_facet) %>%
+      sample_n_keys(size = n_sample) %>%
       stratify_keys(n_strata = params$n)
 
-    new_data$PANEL = new_data$.strata
+    new_data$PANEL <- factor(new_data$.strata, levels = layout$PANEL)
 
     return(new_data)
   }

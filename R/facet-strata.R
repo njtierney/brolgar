@@ -76,6 +76,11 @@ facet_strata <- function(
 FacetStrata <- ggproto(
   "FacetStrata",
   FacetWrap,
+  setup_params = function(data, params) {
+    params$n <- clamp_n_facets(data, params$n)
+    params
+  },
+
   compute_layout = function(data, params) {
     id <- seq_len(params$n)
     dims <- wrap_dims(n = params$n, nrow = params$nrow, ncol = params$ncol)
@@ -108,7 +113,7 @@ FacetStrata <- ggproto(
       fun = params$fun
     )
 
-    new_data$PANEL = new_data$.strata
+    new_data$PANEL <- factor(new_data$.strata, levels = layout$PANEL)
 
     return(new_data)
   }

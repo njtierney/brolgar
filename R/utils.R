@@ -99,3 +99,15 @@ skip_on_gh_actions <- function() {
   }
   testthat::skip("On GitHub Actions")
 }
+
+clamp_n_facets <- function(data, n) {
+  ts_layers <- purrr::keep(data, tsibble::is_tsibble)
+  if (length(ts_layers) == 0) {
+    return(n)
+  }
+  n_keys_data <- max(vapply(ts_layers, tsibble::n_keys, integer(1)))
+  if (n_keys_data == 0) {
+    return(n)
+  }
+  min(n, n_keys_data)
+}
